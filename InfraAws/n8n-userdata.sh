@@ -1,14 +1,14 @@
 #!/bin/bash
-# user_data para subir el n8n no EC2 HajaCoracao (template: brito-zip/n8n-example)
+# user_data para subir o n8n no EC2 HajaCoracao (template: brito-zip/n8n-example)
 set -eux
 
 export DEBIAN_FRONTEND=noninteractive
 
-# 1) Dependencias del sistema
+# 1) Dependencias do sistema
 apt-get update -y
 apt-get install -y ca-certificates curl gnupg git
 
-# 2) Docker (repositorio oficial)
+# 2) Docker (repositório oficial)
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -16,10 +16,10 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.
 apt-get update -y
 apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
-# 3) Permitir que el usuario ubuntu ejecute docker (sen sudo)
+# 3) Permitir que o usuario ubuntu rode docker (sem sudo)
 usermod -aG docker ubuntu
 
-# 4) Clonar el template n8n
+# 4) Clonar o template n8n
 cd /opt
 git clone https://github.com/brito-zip/n8n-example.git
 cd n8n-example/provisioning
