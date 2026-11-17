@@ -24,7 +24,7 @@ cd /opt
 git clone https://github.com/brito-zip/n8n-example.git
 cd n8n-example/provisioning
 
-# 5) .env (ajusta dominio/email conforme el tuo entorno)
+# 5) .env (ajusta dominio/email conforme o seu ambiente)
 cat > .env <<'EOF'
 DOMAIN_NAME=haja-coracao.school
 SUBDOMAIN=n8n
@@ -33,10 +33,10 @@ GENERIC_TIMEZONE=America/Sao_Paulo
 N8N_RUNNERS_AUTH_TOKEN=***
 EOF
 
-# 6) Subir n8n en Docker
+# 6) Subir n8n em Docker
 docker compose up -d
 
-# 7) Aguardar el n8n estar listo
+# 7) Aguardar o n8n estar listo
 for i in $(seq 1 30); do
   if docker compose ps | grep -q "Up"; then
     echo "n8n está rodando"
