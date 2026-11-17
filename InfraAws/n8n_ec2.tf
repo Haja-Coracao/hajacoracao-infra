@@ -17,6 +17,10 @@ variable "n8n_domain" {
   default     = "n8n"
 }
 
+data "aws_vpc" "default" {
+  default = true
+}
+
 ###############################################################################
 # Security Group
 ###############################################################################
@@ -77,7 +81,7 @@ data "aws_iam_policy_document" "n8n_assume_role" {
       type        = "Service"
       identifiers = ["ec2.amazonaws.com"]
     }
-    action = "sts:AssumeRole"
+    actions = ["sts:AssumeRole"]
   }
 }
 
@@ -133,6 +137,28 @@ resource "aws_instance" "ec2_n8n" {
 
   tags = {
     Name = "ec2-n8n-haja-coracao"
+  }
+}
+
+data "aws_subnets" "main" {
+  filter {
+    name   = "tag:Name"
+    values = ["*"]
+  }
+}
+
+data "aws_ami" "n8n" {
+  most_recent = true
+  owners      = ["self", "amazon"]
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
   }
 }
 
