@@ -1,0 +1,359 @@
+{
+  "periodo": {
+    "sabado": "2026-10-24",
+    "domingo": "2026-10-25"
+  },
+  "jogos": [
+    {
+      "match_id": "match-001",
+      "data": "2026-10-24",
+      "adversario": "Velo Clube",
+      "local": "Estádio Rodolfo Crespi",
+      "coletas": 3,
+      "altitude_m": 8.5,
+      "temperatura_media": 17,
+      "jogadores": [
+        {
+          "id": "gk",
+          "jogador": "Goleiro",
+          "posicao": "Goleiro",
+          "leituras": 3,
+          "bpm_min": 66,
+          "bpm_medio": 67,
+          "bpm_max": 68,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "rb",
+          "jogador": "Lateral Dir.",
+          "posicao": "Lateral",
+          "leituras": 3,
+          "bpm_min": 76,
+          "bpm_medio": 76.3,
+          "bpm_max": 77,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "lb",
+          "jogador": "Lateral Esq.",
+          "posicao": "Lateral",
+          "leituras": 3,
+          "bpm_min": 72,
+          "bpm_medio": 73,
+          "bpm_max": 74,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb2",
+          "jogador": "Zagueiro (Dir)",
+          "posicao": "Zagueiro",
+          "leituras": 3,
+          "bpm_min": 74,
+          "bpm_medio": 76,
+          "bpm_max": 80,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb1",
+          "jogador": "Zagueiro (Esq)",
+          "posicao": "Zagueiro",
+          "leituras": 3,
+          "bpm_min": 71,
+          "bpm_medio": 71,
+          "bpm_max": 71,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        }
+      ],
+      "anomalias": [],
+      "totalLeituras": 15
+    },
+    {
+      "match_id": "match-002",
+      "data": "2026-10-24",
+      "adversario": "",
+      "local": "",
+      "coletas": 4,
+      "altitude_m": 2640.7,
+      "temperatura_media": 26.3,
+      "jogadores": [
+        {
+          "id": "gk",
+          "jogador": "Goleiro",
+          "posicao": "Goleiro",
+          "leituras": 4,
+          "bpm_min": 80,
+          "bpm_medio": 84,
+          "bpm_max": 87,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "rb",
+          "jogador": "Lateral Dir.",
+          "posicao": "Lateral",
+          "leituras": 4,
+          "bpm_min": 80,
+          "bpm_medio": 81.8,
+          "bpm_max": 84,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "lb",
+          "jogador": "Lateral Esq.",
+          "posicao": "Lateral",
+          "leituras": 4,
+          "bpm_min": 78,
+          "bpm_medio": 78.5,
+          "bpm_max": 79,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb2",
+          "jogador": "Zagueiro (Dir)",
+          "posicao": "Zagueiro",
+          "leituras": 4,
+          "bpm_min": 79,
+          "bpm_medio": 80.5,
+          "bpm_max": 81,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb1",
+          "jogador": "Zagueiro (Esq)",
+          "posicao": "Zagueiro",
+          "leituras": 4,
+          "bpm_min": 77,
+          "bpm_medio": 78.8,
+          "bpm_max": 80,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        }
+      ],
+      "anomalias": [],
+      "totalLeituras": 20
+    },
+    {
+      "match_id": "match-003",
+      "data": "2026-10-24",
+      "adversario": "",
+      "local": "",
+      "coletas": 401,
+      "altitude_m": 752.8,
+      "temperatura_media": 25.5,
+      "jogadores": [
+        {
+          "id": "gk",
+          "jogador": "Goleiro",
+          "posicao": "Goleiro",
+          "leituras": 401,
+          "bpm_min": 65,
+          "bpm_medio": 80.1,
+          "bpm_max": 118,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "rb",
+          "jogador": "Lateral Dir.",
+          "posicao": "Lateral",
+          "leituras": 401,
+          "bpm_min": 73,
+          "bpm_medio": 92.6,
+          "bpm_max": 147,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "lb",
+          "jogador": "Lateral Esq.",
+          "posicao": "Lateral",
+          "leituras": 401,
+          "bpm_min": 72,
+          "bpm_medio": 90.2,
+          "bpm_max": 128,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb2",
+          "jogador": "Zagueiro (Dir)",
+          "posicao": "Zagueiro",
+          "leituras": 401,
+          "bpm_min": 74,
+          "bpm_medio": 93.6,
+          "bpm_max": 124,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb1",
+          "jogador": "Zagueiro (Esq)",
+          "posicao": "Zagueiro",
+          "leituras": 401,
+          "bpm_min": 68,
+          "bpm_medio": 94.4,
+          "bpm_max": 136,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        }
+      ],
+      "anomalias": [],
+      "totalLeituras": 2005
+    },
+    {
+      "match_id": "match-004",
+      "data": "2026-10-25",
+      "adversario": "São Bento",
+      "local": "Estádio Walter Ribeiro",
+      "coletas": 203,
+      "altitude_m": 2236.8,
+      "temperatura_media": 16.3,
+      "jogadores": [
+        {
+          "id": "gk",
+          "jogador": "Goleiro",
+          "posicao": "Goleiro",
+          "leituras": 203,
+          "bpm_min": 73,
+          "bpm_medio": 91.7,
+          "bpm_max": 124,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "rb",
+          "jogador": "Lateral Dir.",
+          "posicao": "Lateral",
+          "leituras": 203,
+          "bpm_min": 77,
+          "bpm_medio": 99.7,
+          "bpm_max": 129,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "lb",
+          "jogador": "Lateral Esq.",
+          "posicao": "Lateral",
+          "leituras": 203,
+          "bpm_min": 76,
+          "bpm_medio": 101.9,
+          "bpm_max": 137,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb2",
+          "jogador": "Zagueiro (Dir)",
+          "posicao": "Zagueiro",
+          "leituras": 203,
+          "bpm_min": 76,
+          "bpm_medio": 88.9,
+          "bpm_max": 116,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        },
+        {
+          "id": "cb1",
+          "jogador": "Zagueiro (Esq)",
+          "posicao": "Zagueiro",
+          "leituras": 203,
+          "bpm_min": 76,
+          "bpm_medio": 96.1,
+          "bpm_max": 122,
+          "pct_zona_alta": 0,
+          "anomalia": false,
+          "motivos": []
+        }
+      ],
+      "anomalias": [],
+      "totalLeituras": 1015
+    }
+  ],
+  "jogadores": [
+    {
+      "id": "gk",
+      "jogador": "Goleiro",
+      "posicao": "Goleiro",
+      "jogos": 4,
+      "leituras": 611,
+      "bpm_min": 65,
+      "bpm_medio": 83.9,
+      "bpm_max": 124,
+      "anomalias": 0
+    },
+    {
+      "id": "rb",
+      "jogador": "Lateral Dir.",
+      "posicao": "Lateral",
+      "jogos": 4,
+      "leituras": 611,
+      "bpm_min": 73,
+      "bpm_medio": 94.8,
+      "bpm_max": 147,
+      "anomalias": 0
+    },
+    {
+      "id": "lb",
+      "jogador": "Lateral Esq.",
+      "posicao": "Lateral",
+      "jogos": 4,
+      "leituras": 611,
+      "bpm_min": 72,
+      "bpm_medio": 93.9,
+      "bpm_max": 137,
+      "anomalias": 0
+    },
+    {
+      "id": "cb2",
+      "jogador": "Zagueiro (Dir)",
+      "posicao": "Zagueiro",
+      "jogos": 4,
+      "leituras": 611,
+      "bpm_min": 74,
+      "bpm_medio": 91.9,
+      "bpm_max": 124,
+      "anomalias": 0
+    },
+    {
+      "id": "cb1",
+      "jogador": "Zagueiro (Esq)",
+      "posicao": "Zagueiro",
+      "jogos": 4,
+      "leituras": 611,
+      "bpm_min": 68,
+      "bpm_medio": 94.7,
+      "bpm_max": 136,
+      "anomalias": 0
+    }
+  ],
+  "anomalias": [],
+  "avisos": []
+}

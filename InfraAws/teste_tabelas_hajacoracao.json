@@ -1,0 +1,12 @@
+{
+  "participantes": {
+    "linhas": 14,
+    "atletas_ativados": 12,
+    "atletas_alto_risco": 2
+  },
+  "enseres": {
+    "linhas": 11,
+    "tipos_registros": 3,
+    "processos_civel": 4
+  }
+}

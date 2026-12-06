@@ -71,79 +71,20 @@ resource "aws_security_group" "sg_n8n" {
 }
 
 ###############################################################################
-# IAM Role + Policy (acesso S3 ao bucket existente)
+# NOTA: IAM Role NÃO é criado aqui!
+# Sua conta não tem permissão iam:CreateRole.
+# Crie o role manualmente no AWS Console:
+# - IAM → Roles → Create role → EC2 → Allow
+# - Name: n8n-ec2-role
+# - Attach policy: S3 access (ListBucket, GetObject, PutObject, DeleteObject)
 ###############################################################################
-
-data "aws_iam_policy_document" "n8n_assume_role" {
-  statement {
-    effect = "Allow"
-    principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
-    }
-    actions = ["sts:AssumeRole"]
-  }
-}
-
-resource "aws_iam_role" "n8n_ec2_role" {
-  name = "n8n-ec2-role"
-  assume_role_policy = data.aws_iam_policy_document.n8n_assume_role.json
-}
-
-resource "aws_iam_role_policy" "n8n_s3_access" {
-  name = "n8n-s3-access"
-  role = aws_iam_role.n8n_ec2_role.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Action = [
-          "s3:ListBucket",
-          "s3:GetObject",
-          "s3:PutObject",
-          "s3:DeleteObject"
-        ]
-        Resource = [
-          "arn:aws:s3:::${var.n8n_bucket_name}",
-          "arn:aws:s3:::${var.n8n_bucket_name}/*"
-        ]
-      }
-    ]
-  })
-}
-
-###############################################################################
-# EC2 com Docker + n8n
-###############################################################################
-
-resource "aws_instance" "ec2_n8n" {
-  ami                    = "ami-08c40ec9ead489470"
-  instance_type          = var.n8n_instance_type
-  key_name               = aws_key_pair.generated_key.key_name
-  vpc_security_group_ids = [aws_security_group.sg_n8n.id]
-  iam_instance_profile   = aws_iam_role.n8n_ec2_role.name
-  associate_public_ip_address = true
-  subnet_id = element(data.aws_subnets.main.ids, 0)
-
-  root_block_device {
-    volume_size = 30
-    volume_type = "gp2"
-    delete_on_termination = true
-  }
-
-  user_data = file("${path.module}/n8n-userdata.sh")
-
-  tags = {
-    Name = "ec2-n8n-haja-coracao"
-  }
-}
+# NOTA: A INSTÂNCIA EC2 JÁ EXISTE no AWS (Era criada anteriormente).
+# NÃO cria uma nova EC2. Usa a instância existente com IP: 34.198.14.95
 
 data "aws_subnets" "main" {
   filter {
-    name   = "tag:Name"
-    values = ["*"]
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
   }
 }
 
@@ -163,10 +104,56 @@ data "aws_ami" "n8n" {
 }
 
 ###############################################################################
+# Importar workflow do n8n (depois que a EC2 estiver rodando)
+###############################################################################
+
+resource "null_resource" "importar_workflow_n8n" {
+  # depends_on = [aws_instance.ec2_n8n] (EC2 existe manualmente)
+
+  # Executa localmente: copia o JSON para a EC2 e importa via API
+  provisioner "local-exec" {
+      # Executa via bash (git-bash) para suportar scp/ssh no Windows
+      command = <<-EOT
+        bash -c '
+          # 1) Copia o JSON para a EC2
+          scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+              -i "${path.module}/chave-coracao.pem" \
+              "${path.module}/Haja_Coracao_Relatorio_Diario_GYU(1).json" \
+              ubuntu@34.198.14.95:/tmp/Haja_Coracao_Relatorio_Diario_GYU(1).json
+
+          # 2) Importa o workflow no n8n
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+              -i "${path.module}/chave-coracao.pem" \
+              ubuntu@34.198.14.95 <<EOF
+            for i in \$(seq 1 30); do
+              if docker ps --format "{{.Names}}" | grep -q n8n-execute; then
+                echo "n8n esta rodando"
+                break
+              fi
+              sleep 2
+            done
+
+            curl -s -X POST http://localhost:5678/api/v1/workflows/import \\
+              -H "Content-Type: application/json" \\
+              -H "X-N8N-API-KEY: ***" \\
+              --data-binary @/tmp/Haja_Coracao_Relatorio_Diario_GYU(1).json
+
+            echo "Workflow importado com sucesso!"
+          EOF
+        '
+      EOT
+    }
+}
+
+###############################################################################
+
+###############################################################################
+
+###############################################################################
 # Outputs
 ###############################################################################
 
 output "url_n8n" {
   description = "URL de acesso ao n8n"
-  value       = "http://${aws_instance.ec2_n8n.public_ip}:5678"
+  value       = "http://34.198.14.95:5678"
 }

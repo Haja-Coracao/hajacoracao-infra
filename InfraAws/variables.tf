@@ -38,6 +38,25 @@ variable "bucket_client_name" {
   default     = "haja-coracao-client"
 }
 
+# Novo bucket para relatórios - haja-heart_2
+variable "bucket_report_name" {
+  type        = string
+  description = "Nome do bucket de relatórios (haja-heart_2)"
+  default     = "haja-heart_2"
+}
+
+variable "bucket_report_raw" {
+  type        = string
+  description = "Nome do bucket de relatórios diários (haja-heart_2)"
+  default     = "haja-heart_2"
+}
+
+variable "bucket_report_consolidated" {
+  type        = string
+  description = "Nome do bucket de relatórios consolidados (haja-heart_2)"
+  default     = "haja-heart_2"
+}
+
 # ========================================
 # Variáveis para Instâncias EC2
 # ========================================
@@ -92,6 +111,21 @@ variable "environment" {
   type        = string
   description = "Ambiente (development, staging, production)"
   default     = "development"
+}
+
+# Variáveis de AWS - configurar via aws configure ou variaveis de ambiente
+variable "aws_access_key" {
+  type        = string
+  description = "AWS Access Key ID (opcional - usa aws configure se omitida)"
+  sensitive   = true
+  default     = ""
+}
+
+variable "aws_secret_key" {
+  type        = string
+  description = "AWS Secret Access Key (opcional - usa aws configure se omitida)"
+  sensitive   = true
+  default     = ""
 }
 
 # ========================================

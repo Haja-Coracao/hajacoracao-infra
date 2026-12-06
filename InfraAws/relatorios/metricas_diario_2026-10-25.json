@@ -1,0 +1,160 @@
+{
+  "dataReferencia": "2026-10-25",
+  "tipo": "DIARIO",
+  "jogadores": [
+    {
+      "id": "st1",
+      "jogador": "Atacante (1)",
+      "posicao": "Atacante",
+      "leituras": 203,
+      "bpm_min": 108,
+      "bpm_medio": 140.8,
+      "bpm_max": 179,
+      "pct_zona_alta": 14.8,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "st2",
+      "jogador": "Atacante (2)",
+      "posicao": "Atacante",
+      "leituras": 203,
+      "bpm_min": 111,
+      "bpm_medio": 125.9,
+      "bpm_max": 162,
+      "pct_zona_alta": 1.5,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "gk",
+      "jogador": "Goleiro",
+      "posicao": "Goleiro",
+      "leituras": 203,
+      "bpm_min": 73,
+      "bpm_medio": 91.7,
+      "bpm_max": 124,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "rb",
+      "jogador": "Lateral Dir.",
+      "posicao": "Lateral",
+      "leituras": 203,
+      "bpm_min": 77,
+      "bpm_medio": 99.7,
+      "bpm_max": 129,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "lb",
+      "jogador": "Lateral Esq.",
+      "posicao": "Lateral",
+      "leituras": 203,
+      "bpm_min": 76,
+      "bpm_medio": 101.9,
+      "bpm_max": 137,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "cm1",
+      "jogador": "Meio Campo (1)",
+      "posicao": "Meio Campo",
+      "leituras": 203,
+      "bpm_min": 89,
+      "bpm_medio": 119.1,
+      "bpm_max": 158,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "cm2",
+      "jogador": "Meio Campo (2)",
+      "posicao": "Meio Campo",
+      "leituras": 203,
+      "bpm_min": 89,
+      "bpm_medio": 115.7,
+      "bpm_max": 165,
+      "pct_zona_alta": 2,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "rw",
+      "jogador": "Ponta Dir.",
+      "posicao": "Ponta",
+      "leituras": 203,
+      "bpm_min": 109,
+      "bpm_medio": 127.3,
+      "bpm_max": 159,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "lw",
+      "jogador": "Ponta Esq.",
+      "posicao": "Ponta",
+      "leituras": 203,
+      "bpm_min": 101,
+      "bpm_medio": 116.6,
+      "bpm_max": 142,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "cb2",
+      "jogador": "Zagueiro (Dir)",
+      "posicao": "Zagueiro",
+      "leituras": 203,
+      "bpm_min": 76,
+      "bpm_medio": 88.9,
+      "bpm_max": 116,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    },
+    {
+      "id": "cb1",
+      "jogador": "Zagueiro (Esq)",
+      "posicao": "Zagueiro",
+      "leituras": 203,
+      "bpm_min": 76,
+      "bpm_medio": 96.1,
+      "bpm_max": 122,
+      "pct_zona_alta": 0,
+      "anomalia": false,
+      "motivos": []
+    }
+  ],
+  "anomalias": [],
+  "temAnomalia": false,
+  "totalLeituras": 2233,
+  "mediaElenco": 111.2,
+  "arquivosProcessados": 203,
+  "coletasValidas": 203,
+  "partidas": [
+    {
+      "match_id": "match-004",
+      "coletas": 203,
+      "altitude_m": 2236.8,
+      "temperatura_media": 16.3
+    }
+  ],
+  "temperaturaMedia": 16.3,
+  "avisos": [],
+  "limiares": {
+    "bpm_max": 190,
+    "bpm_min": 40,
+    "zona_alta": 160
+  },
+  "assuntoAlerta": "ALERTA cardíaco - 25/10/2026 (0 jogador(es))"
+}

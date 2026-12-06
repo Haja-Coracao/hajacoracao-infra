@@ -5,8 +5,12 @@
 *.tfstate.*
 tfplan
 tfplan-*
+tfplan*
 *.tfplan
 *.tfplan-*
+
+# Distribuicao local do AWS CLI (binarios, nao versionar)
+InfraAws/aws/
 
 # Generated archives and private keys
 *.zip
