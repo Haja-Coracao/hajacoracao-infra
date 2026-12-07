@@ -1,0 +1,735 @@
+{
+  "name": "Haja Coração - Relatório Diário com Limiares GYU",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 21
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2016,
+        240
+      ],
+      "id": "980aee36-1fef-4113-90b9-27c158b30ab3",
+      "name": "Gatilho Diário"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2016,
+        416
+      ],
+      "id": "ad478790-d644-48bd-aa93-71559c5d29bf",
+      "name": "Execução Manual (teste)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "470b591f-4df3-4789-8033-70b642c0a2bf",
+              "name": "BUCKET_DADOS",
+              "value": "haja-heart",
+              "type": "string"
+            },
+            {
+              "id": "9571d646-0696-4d98-9748-8dfd83eae1ec",
+              "name": "BUCKET_RELATORIOS",
+              "value": "haja-heart",
+              "type": "string"
+            },
+            {
+              "id": "451ad560-d889-4d6e-86c9-06b6077aa11c",
+              "name": "PREFIXO_SNAPSHOTS",
+              "value": "hr-graph/snapshots/",
+              "type": "string"
+            },
+            {
+              "id": "6bcfa055-b58f-4c19-b48e-3121cef015c1",
+              "name": "PREFIXO_RELATORIO_DIARIO",
+              "value": "relatorios/diarios",
+              "type": "string"
+            },
+            {
+              "id": "5691e007-5262-4162-836f-c6f837559f57",
+              "name": "EMAIL_REMETENTE",
+              "value": "gustavo.spresilli@sptech.school",
+              "type": "string"
+            },
+            {
+              "id": "adc0da8a-22d8-453f-b3b5-17dc9404a928",
+              "name": "EMAIL_TECNICO",
+              "value": "lucaslucena31@hotmail.com",
+              "type": "string"
+            },
+            {
+              "id": "f1ece1cc-92f5-4fca-bcb5-33bf76cbe577",
+              "name": "EMAIL_MEDICO",
+              "value": "lucaslucena31@hotmail.com",
+              "type": "string"
+            },
+            {
+              "id": "fae9d543-fd71-4cf2-8ddc-96e9ffd3910a",
+              "name": "TELEGRAM_CHAT_ID",
+              "value": "1696791105",
+              "type": "string"
+            },
+            {
+              "id": "290016b2-95ba-4ea7-9aa8-ea9b5cf36079",
+              "name": "BPM_ZONA_ALTA",
+              "value": 160,
+              "type": "number"
+            },
+            {
+              "id": "3c1f6a2e-8a0b-4e57-9d7a-1f0c2b6e4d11",
+              "name": "FUSO",
+              "value": "America/Sao_Paulo",
+              "type": "string"
+            },
+            {
+              "id": "2534d0ea-0a9b-4aec-91d4-9b9598fe99b1",
+              "name": "DATA_HOJE",
+              "value": "={{ $now.setZone('America/Sao_Paulo').toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1792,
+        240
+      ],
+      "id": "ca693b92-18e0-48f3-8776-c0bd9546bf14",
+      "name": "CONFIG"
+    },
+    {
+      "parameters": {
+        "resource": "bucket",
+        "operation": "search",
+        "bucketName": "={{ $('CONFIG').first().json.BUCKET_DADOS }}",
+        "returnAll": true,
+        "additionalFields": {
+          "prefix": "={{ $('CONFIG').first().json.PREFIXO_SNAPSHOTS }}"
+        }
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        240
+      ],
+      "id": "15bed1b9-2444-425b-a041-0aa86d635098",
+      "name": "Listar Coletas (S3)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "aws": {
+          "id": "wzsMDmJ0xGFz0onD",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Formato esperado (o mesmo gerado por producer/generate_data.py) =====\n// Arquivo no S3: <PREFIXO_SNAPSHOTS>match-NNN/<AAAAMMDD>T<HHMMSS><micro>_<seq>.json\n// Conteúdo (uma \"coleta\" com os 11 jogadores):\n// { \"match_id\": \"match-001\", \"sequence\": 0, \"timestamp\": \"2026-10-24T23:17:52.639393+00:00\",\n//   \"players\": [ { \"id\": \"gk\", \"device_id\": \"wearable-01\", \"name\": \"Goleiro\", \"position\": \"Goleiro\",\n//                  \"hr\": 73, \"temperature_c\": 28.6, \"latitude\": -23.55, \"longitude\": -46.63,\n//                  \"altitude_m\": 761.0  /* só na 1ª coleta (sequence 0) */, \"x\": 3.82, \"y\": 47.4 } ],\n//   \"connections\": [ { \"source\": \"gk\", \"target\": \"cb1\", \"avg_hr\": 72 } ] }\nfunction escRe(s) { return String(s).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); }\nfunction regexSnapshot(prefixo) {\n  return new RegExp('^' + escRe(prefixo) + '(match-\\\\d{3,})/(\\\\d{8}T\\\\d{6})\\\\d*_(\\\\d{6,})\\\\.json$');\n}\n// Timestamp do nome do arquivo (UTC) -> data AAAA-MM-DD no fuso do relatório.\nfunction dataLocal(ts, fuso) {\n  const d = new Date(Date.UTC(+ts.slice(0, 4), +ts.slice(4, 6) - 1, +ts.slice(6, 8),\n    +ts.slice(9, 11), +ts.slice(11, 13), +ts.slice(13, 15)));\n  const p = {};\n  for (const x of new Intl.DateTimeFormat('en-US', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d)) p[x.type] = x.value;\n  return p.year + '-' + p.month + '-' + p.day;\n}\nfunction num(v) { return typeof v === 'number' && isFinite(v); }\nfunction txt(v) { return typeof v === 'string' && v.trim() !== ''; }\nfunction validarSnapshot(s) {\n  if (!s || typeof s !== 'object' || Array.isArray(s)) return ['não é um objeto JSON'];\n  const e = [];\n  if (!txt(s.match_id) || !/^match-\\d{3,}$/.test(s.match_id)) e.push('match_id ausente ou fora do padrão match-NNN');\n  if (!Number.isInteger(s.sequence) || s.sequence < 0) e.push('sequence deve ser inteiro >= 0');\n  if (!txt(s.timestamp) || isNaN(Date.parse(s.timestamp))) e.push('timestamp ausente/inválido');\n  if (!Array.isArray(s.players) || s.players.length === 0) e.push('players ausente ou vazio');\n  if (!Array.isArray(s.connections)) e.push('connections ausente');\n  return e;\n}\nfunction validarJogador(p) {\n  if (!p || typeof p !== 'object') return ['jogador não é objeto'];\n  const e = [];\n  for (const k of ['id', 'device_id', 'name', 'position']) if (!txt(p[k])) e.push(k);\n  if (!num(p.hr) || p.hr <= 0 || p.hr > 300) e.push('hr');\n  if (!num(p.temperature_c)) e.push('temperature_c');\n  if (!num(p.latitude) || Math.abs(p.latitude) > 90) e.push('latitude');\n  if (!num(p.longitude) || Math.abs(p.longitude) > 180) e.push('longitude');\n  if (!num(p.x) || p.x < 0 || p.x > 100) e.push('x');\n  if (!num(p.y) || p.y < 0 || p.y > 100) e.push('y');\n  return e;\n}\nfunction norm(s) {\n  return String(s == null ? '' : s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');\n}\nfunction esc(s) {\n  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nfunction dataBr(d) { const q = String(d).split('-'); return q.length === 3 ? q[2] + '/' + q[1] + '/' + q[0] : d; }\nfunction media(v) { return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; }\n// Lê o texto de uma coleta, valida e acumula as leituras em `jogadores`\n// (por id do jogador). Retorna o snapshot válido ou null.\nfunction acumularSnapshot(texto, nomeArquivo, jogadores, ctr) {\n  let s;\n  try { s = JSON.parse(texto); } catch (e) { erroColeta(ctr, nomeArquivo, ['não é um JSON válido']); return null; }\n  const erros = validarSnapshot(s);\n  if (erros.length) { erroColeta(ctr, nomeArquivo, erros); return null; }\n  ctr.coletasValidas++;\n  for (const p of s.players) {\n    if (validarJogador(p).length) { ctr.leiturasDescartadas++; continue; }\n    if (!jogadores[p.id]) jogadores[p.id] = { id: p.id, jogador: p.name, posicao: p.position, valores: [] };\n    jogadores[p.id].valores.push(p.hr);\n    ctr.temperaturas.push(p.temperature_c);\n    if (s.sequence === 0) {\n      if (num(p.altitude_m)) ctr.altitudes.push(p.altitude_m); else ctr.semAltitude++;\n    }\n  }\n  return s;\n}\n// Resumo de uma coleta válida: altitude (só existe na 1ª coleta) e temperatura média.\nfunction resumoPartida(acc, s) {\n  acc.coletas = (acc.coletas || 0) + 1;\n  acc.temps = acc.temps || [];\n  for (const p of s.players) if (p && num(p.temperature_c)) acc.temps.push(p.temperature_c);\n  if (s.sequence === 0) {\n    const alt = s.players.map(p => p && p.altitude_m).filter(num);\n    if (alt.length) acc.altitude_m = media(alt);\n  }\n  return acc;\n}\nfunction fecharPartida(mid, acc) {\n  return { match_id: mid, coletas: acc.coletas || 0, altitude_m: acc.altitude_m != null ? acc.altitude_m : null, temperatura_media: media(acc.temps || []) };\n}\nfunction novoContador() {\n  return { coletasValidas: 0, coletasInvalidas: 0, exemplosErro: [], leiturasDescartadas: 0, semAltitude: 0, temperaturas: [], altitudes: [] };\n}\nfunction erroColeta(ctr, nome, erros) {\n  ctr.coletasInvalidas++;\n  if (ctr.exemplosErro.length < 3) ctr.exemplosErro.push((nome || 'arquivo') + ': ' + erros.join(', '));\n}\nfunction avisosDoContador(ctr, ignorados) {\n  const a = [];\n  if (ignorados) a.push(ignorados + ' arquivo(s) fora do padrão match-NNN/<timestamp>_<seq>.json ignorado(s).');\n  if (ctr.coletasInvalidas) a.push(ctr.coletasInvalidas + ' coleta(s) com formato inválido descartada(s) — ex.: ' + ctr.exemplosErro.join(' | ') + '.');\n  if (ctr.leiturasDescartadas) a.push(ctr.leiturasDescartadas + ' leitura(s) de jogador com campos inválidos descartada(s).');\n  if (ctr.semAltitude) a.push(ctr.semAltitude + ' leitura(s) da 1ª coleta sem altitude_m.');\n  return a;\n}\nfunction calcular(lista, cfg) {\n  const anomalias = [];\n  let totalLeituras = 0;\n  const stats = lista.map(j => {\n    const v = j.valores;\n    let soma = 0, min = Infinity, max = -Infinity, alta = 0;\n    for (const x of v) {\n      soma += x;\n      if (x < min) min = x;\n      if (x > max) max = x;\n      if (x >= cfg.BPM_ZONA_ALTA) alta++;\n    }\n    totalLeituras += v.length;\n    const motivos = [];\n    if (max > cfg.BPM_MAX) motivos.push('BPM máx. ' + max + ' (limite ' + cfg.BPM_MAX + ')');\n    if (min < cfg.BPM_MIN) motivos.push('BPM mín. ' + min + ' (limite ' + cfg.BPM_MIN + ')');\n    const s = {\n      id: j.id, jogador: j.jogador, posicao: j.posicao, leituras: v.length, bpm_min: min,\n      bpm_medio: Math.round((soma / v.length) * 10) / 10, bpm_max: max,\n      pct_zona_alta: Math.round((alta / v.length) * 1000) / 10,\n      anomalia: motivos.length > 0, motivos: motivos\n    };\n    if (s.anomalia) anomalias.push({ id: s.id, jogador: s.jogador, motivos: motivos });\n    return s;\n  }).sort((a, b) => a.jogador.localeCompare(b.jogador, 'pt-BR'));\n  return { stats: stats, anomalias: anomalias, totalLeituras: totalLeituras };\n}\n// ===== fim do bloco comum =====\n\n// Fica só com as coletas do dia: arquivos match-NNN/<timestamp>_<seq>.json\n// cujo timestamp (UTC, no nome do arquivo) cai em DATA_HOJE no fuso FUSO.\nconst cfg = $('CONFIG').first().json;\nconst fuso = cfg.FUSO || 'America/Sao_Paulo';\nconst RE = regexSnapshot(cfg.PREFIXO_SNAPSHOTS);\nlet ignorados = 0;\nconst out = [];\nfor (const it of $input.all()) {\n  const key = String((it.json && it.json.Key) || '');\n  if (!key || key.endsWith('/') || !(Number(it.json.Size) > 0)) continue; // pastas e arquivos vazios\n  const m = key.match(RE);\n  if (!m) { ignorados++; continue; } // ex.: pasta antiga match-v0, arquivos que não são coletas\n  if (dataLocal(m[2], fuso) !== cfg.DATA_HOJE) continue;\n  out.push({ json: { Key: key, Size: Number(it.json.Size), match_id: m[1] } });\n}\nout.sort((a, b) => a.json.Key.localeCompare(b.json.Key));\nout.forEach(o => { o.json.ignorados = ignorados; });\nreturn out.length ? out : [{ json: { semArquivos: true, ignorados: ignorados } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        240
+      ],
+      "id": "57b7f7d9-0aea-49fc-bd9d-6c441a008357",
+      "name": "Filtrar Apenas Arquivos"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "86338c70-55a3-46c1-9411-c06a56b4cd43",
+              "leftValue": "={{ !!$json.Key }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        240
+      ],
+      "id": "fc6e4f2c-a3c8-4173-9b1b-ae5b3be5733b",
+      "name": "EXISTE_ARQUIVOS"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        432
+      ],
+      "id": "45077341-f896-4570-bf19-76af22b3f9cd",
+      "name": "SEM_COLETAS_NO_DIA"
+    },
+    {
+      "parameters": {
+        "bucketName": "={{ $('CONFIG').first().json.BUCKET_DADOS }}",
+        "fileKey": "={{ $json.Key }}"
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        176
+      ],
+      "id": "7c97be1a-5530-4ea9-ae83-83a6d716d923",
+      "name": "Baixar Coletas",
+      "credentials": {
+        "aws": {
+          "id": "wzsMDmJ0xGFz0onD",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -672,
+        176
+      ],
+      "id": "534ee0a7-62ab-4653-a764-58473fe0cd69",
+      "name": "Ler Coletas"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Formato esperado (o mesmo gerado por producer/generate_data.py) =====\n// Arquivo no S3: <PREFIXO_SNAPSHOTS>match-NNN/<AAAAMMDD>T<HHMMSS><micro>_<seq>.json\n// Conteúdo (uma \"coleta\" com os 11 jogadores):\n// { \"match_id\": \"match-001\", \"sequence\": 0, \"timestamp\": \"2026-10-24T23:17:52.639393+00:00\",\n//   \"players\": [ { \"id\": \"gk\", \"device_id\": \"wearable-01\", \"name\": \"Goleiro\", \"position\": \"Goleiro\",\n//                  \"hr\": 73, \"temperature_c\": 28.6, \"latitude\": -23.55, \"longitude\": -46.63,\n//                  \"altitude_m\": 761.0  /* só na 1ª coleta (sequence 0) */, \"x\": 3.82, \"y\": 47.4 } ],\n//   \"connections\": [ { \"source\": \"gk\", \"target\": \"cb1\", \"avg_hr\": 72 } ] }\nfunction escRe(s) { return String(s).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); }\nfunction regexSnapshot(prefixo) {\n  return new RegExp('^' + escRe(prefixo) + '(match-\\\\d{3,})/(\\\\d{8}T\\\\d{6})\\\\d*_(\\\\d{6,})\\\\.json$');\n}\n// Timestamp do nome do arquivo (UTC) -> data AAAA-MM-DD no fuso do relatório.\nfunction dataLocal(ts, fuso) {\n  const d = new Date(Date.UTC(+ts.slice(0, 4), +ts.slice(4, 6) - 1, +ts.slice(6, 8),\n    +ts.slice(9, 11), +ts.slice(11, 13), +ts.slice(13, 15)));\n  const p = {};\n  for (const x of new Intl.DateTimeFormat('en-US', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d)) p[x.type] = x.value;\n  return p.year + '-' + p.month + '-' + p.day;\n}\nfunction num(v) { return typeof v === 'number' && isFinite(v); }\nfunction txt(v) { return typeof v === 'string' && v.trim() !== ''; }\nfunction validarSnapshot(s) {\n  if (!s || typeof s !== 'object' || Array.isArray(s)) return ['não é um objeto JSON'];\n  const e = [];\n  if (!txt(s.match_id) || !/^match-\\d{3,}$/.test(s.match_id)) e.push('match_id ausente ou fora do padrão match-NNN');\n  if (!Number.isInteger(s.sequence) || s.sequence < 0) e.push('sequence deve ser inteiro >= 0');\n  if (!txt(s.timestamp) || isNaN(Date.parse(s.timestamp))) e.push('timestamp ausente/inválido');\n  if (!Array.isArray(s.players) || s.players.length === 0) e.push('players ausente ou vazio');\n  if (!Array.isArray(s.connections)) e.push('connections ausente');\n  return e;\n}\nfunction validarJogador(p) {\n  if (!p || typeof p !== 'object') return ['jogador não é objeto'];\n  const e = [];\n  for (const k of ['id', 'device_id', 'name', 'position']) if (!txt(p[k])) e.push(k);\n  if (!num(p.hr) || p.hr <= 0 || p.hr > 300) e.push('hr');\n  if (!num(p.temperature_c)) e.push('temperature_c');\n  if (!num(p.latitude) || Math.abs(p.latitude) > 90) e.push('latitude');\n  if (!num(p.longitude) || Math.abs(p.longitude) > 180) e.push('longitude');\n  if (!num(p.x) || p.x < 0 || p.x > 100) e.push('x');\n  if (!num(p.y) || p.y < 0 || p.y > 100) e.push('y');\n  return e;\n}\nfunction norm(s) {\n  return String(s == null ? '' : s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');\n}\nfunction esc(s) {\n  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nfunction dataBr(d) { const q = String(d).split('-'); return q.length === 3 ? q[2] + '/' + q[1] + '/' + q[0] : d; }\nfunction media(v) { return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; }\n// Lê o texto de uma coleta, valida e acumula as leituras em `jogadores`\n// (por id do jogador). Retorna o snapshot válido ou null.\nfunction acumularSnapshot(texto, nomeArquivo, jogadores, ctr) {\n  let s;\n  try { s = JSON.parse(texto); } catch (e) { erroColeta(ctr, nomeArquivo, ['não é um JSON válido']); return null; }\n  const erros = validarSnapshot(s);\n  if (erros.length) { erroColeta(ctr, nomeArquivo, erros); return null; }\n  ctr.coletasValidas++;\n  for (const p of s.players) {\n    if (validarJogador(p).length) { ctr.leiturasDescartadas++; continue; }\n    if (!jogadores[p.id]) jogadores[p.id] = { id: p.id, jogador: p.name, posicao: p.position, valores: [] };\n    jogadores[p.id].valores.push(p.hr);\n    ctr.temperaturas.push(p.temperature_c);\n    if (s.sequence === 0) {\n      if (num(p.altitude_m)) ctr.altitudes.push(p.altitude_m); else ctr.semAltitude++;\n    }\n  }\n  return s;\n}\n// Resumo de uma coleta válida: altitude (só existe na 1ª coleta) e temperatura média.\nfunction resumoPartida(acc, s) {\n  acc.coletas = (acc.coletas || 0) + 1;\n  acc.temps = acc.temps || [];\n  for (const p of s.players) if (p && num(p.temperature_c)) acc.temps.push(p.temperature_c);\n  if (s.sequence === 0) {\n    const alt = s.players.map(p => p && p.altitude_m).filter(num);\n    if (alt.length) acc.altitude_m = media(alt);\n  }\n  return acc;\n}\nfunction fecharPartida(mid, acc) {\n  return { match_id: mid, coletas: acc.coletas || 0, altitude_m: acc.altitude_m != null ? acc.altitude_m : null, temperatura_media: media(acc.temps || []) };\n}\nfunction novoContador() {\n  return { coletasValidas: 0, coletasInvalidas: 0, exemplosErro: [], leiturasDescartadas: 0, semAltitude: 0, temperaturas: [], altitudes: [] };\n}\nfunction erroColeta(ctr, nome, erros) {\n  ctr.coletasInvalidas++;\n  if (ctr.exemplosErro.length < 3) ctr.exemplosErro.push((nome || 'arquivo') + ': ' + erros.join(', '));\n}\nfunction avisosDoContador(ctr, ignorados) {\n  const a = [];\n  if (ignorados) a.push(ignorados + ' arquivo(s) fora do padrão match-NNN/<timestamp>_<seq>.json ignorado(s).');\n  if (ctr.coletasInvalidas) a.push(ctr.coletasInvalidas + ' coleta(s) com formato inválido descartada(s) — ex.: ' + ctr.exemplosErro.join(' | ') + '.');\n  if (ctr.leiturasDescartadas) a.push(ctr.leiturasDescartadas + ' leitura(s) de jogador com campos inválidos descartada(s).');\n  if (ctr.semAltitude) a.push(ctr.semAltitude + ' leitura(s) da 1ª coleta sem altitude_m.');\n  return a;\n}\nfunction calcular(lista, cfg) {\n  const anomalias = [];\n  let totalLeituras = 0;\n  const stats = lista.map(j => {\n    const v = j.valores;\n    let soma = 0, min = Infinity, max = -Infinity, alta = 0;\n    for (const x of v) {\n      soma += x;\n      if (x < min) min = x;\n      if (x > max) max = x;\n      if (x >= cfg.BPM_ZONA_ALTA) alta++;\n    }\n    totalLeituras += v.length;\n    const motivos = [];\n    if (max > cfg.BPM_MAX) motivos.push('BPM máx. ' + max + ' (limite ' + cfg.BPM_MAX + ')');\n    if (min < cfg.BPM_MIN) motivos.push('BPM mín. ' + min + ' (limite ' + cfg.BPM_MIN + ')');\n    const s = {\n      id: j.id, jogador: j.jogador, posicao: j.posicao, leituras: v.length, bpm_min: min,\n      bpm_medio: Math.round((soma / v.length) * 10) / 10, bpm_max: max,\n      pct_zona_alta: Math.round((alta / v.length) * 1000) / 10,\n      anomalia: motivos.length > 0, motivos: motivos\n    };\n    if (s.anomalia) anomalias.push({ id: s.id, jogador: s.jogador, motivos: motivos });\n    return s;\n  }).sort((a, b) => a.jogador.localeCompare(b.jogador, 'pt-BR'));\n  return { stats: stats, anomalias: anomalias, totalLeituras: totalLeituras };\n}\n// ===== fim do bloco comum =====\n\nconst cfg = $('CONFIG').first().json;\nconst limites = $('Ler Limiares GYU').first().json;\nconst cfgBpm = { ...cfg, BPM_MIN: limites.BPM_MIN, BPM_MAX: limites.BPM_MAX };\nlet arquivos = [];\ntry { arquivos = $('Filtrar Apenas Arquivos').all(); } catch (e) {}\nconst ignorados = arquivos.length ? Number(arquivos[0].json.ignorados) || 0 : 0;\nconst itens = $input.all();\nconst ctr = novoContador();\nconst jogadores = {};\nconst partidas = {};\nitens.forEach((it, idx) => {\n  const texto = (it.json && typeof it.json.data === 'string') ? it.json.data : '';\n  let nome = 'item ' + (idx + 1);\n  try { nome = String(arquivos[idx].json.Key || nome).split('/').slice(-2).join('/'); } catch (e) {}\n  if (!texto.trim()) { erroColeta(ctr, nome, ['arquivo vazio']); return; }\n  const s = acumularSnapshot(texto, nome, jogadores, ctr);\n  if (s) partidas[s.match_id] = resumoPartida(partidas[s.match_id] || {}, s);\n});\nconst avisos = avisosDoContador(ctr, ignorados);\nconst r = calcular(Object.values(jogadores), cfgBpm);\n\nlet somaPond = 0;\nr.stats.forEach(s => { somaPond += s.bpm_medio * s.leituras; });\nconst mediaElenco = r.totalLeituras ? Math.round((somaPond / r.totalLeituras) * 10) / 10 : 0;\n\nconst base = {\n  dataReferencia: cfg.DATA_HOJE, tipo: 'DIARIO', jogadores: r.stats, anomalias: r.anomalias,\n  temAnomalia: r.anomalias.length > 0, totalLeituras: r.totalLeituras, mediaElenco: mediaElenco,\n  arquivosProcessados: itens.length, coletasValidas: ctr.coletasValidas,\n  // Por partida: coletas, altitude do campo (1ª coleta) e temperatura média.\n  partidas: Object.keys(partidas).sort().map(k => fecharPartida(k, partidas[k])),\n  temperaturaMedia: media(ctr.temperaturas),\n  avisos: avisos,\n  limiares: { bpm_max: limites.BPM_MAX, bpm_min: limites.BPM_MIN, zona_alta: cfg.BPM_ZONA_ALTA, arquivo: 'limiares.gyu' }\n};\nbase.alertaHtml = base.temAnomalia\n  ? '<div style=\"font-family:Arial,sans-serif\"><h3 style=\"color:#b00020\">Alerta cardíaco - ' + dataBr(cfg.DATA_HOJE) + '</h3><ul>' +\n    r.anomalias.map(a => '<li><b>' + esc(a.jogador) + '</b>: ' + esc(a.motivos.join('; ')) + '</li>').join('') + '</ul></div>'\n  : '';\nbase.assuntoAlerta = 'ALERTA cardíaco - ' + dataBr(cfg.DATA_HOJE) + ' (' + r.anomalias.length + ' jogador(es))';\nreturn [{ json: base }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        176
+      ],
+      "id": "c090cea4-75f3-492c-a4e7-af9273c31bcf",
+      "name": "Calcular Métricas Diárias"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a81e5fe4-949e-44a5-8493-2740c270e28d",
+              "leftValue": "={{ $json.temAnomalia }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        176
+      ],
+      "id": "b99f0ffe-2251-41fc-a29e-25da83190d3e",
+      "name": "Detectar Anomalia Cardíaca"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('CONFIG').first().json.EMAIL_REMETENTE }}",
+        "toEmail": "={{ $('CONFIG').first().json.EMAIL_MEDICO }}",
+        "subject": "={{ $json.assuntoAlerta }}",
+        "html": "={{ $json.alertaHtml }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "708ee5e0-650a-40b8-a619-c9198ad549fc",
+      "name": "Alerta Médico - Intervenção Humana",
+      "webhookId": "06ec6804-d440-425d-92ca-6d1defbe6c03",
+      "credentials": {
+        "smtp": {
+          "id": "EORGEJutS9mNogyj",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Formato esperado (o mesmo gerado por producer/generate_data.py) =====\n// Arquivo no S3: <PREFIXO_SNAPSHOTS>match-NNN/<AAAAMMDD>T<HHMMSS><micro>_<seq>.json\n// Conteúdo (uma \"coleta\" com os 11 jogadores):\n// { \"match_id\": \"match-001\", \"sequence\": 0, \"timestamp\": \"2026-10-24T23:17:52.639393+00:00\",\n//   \"players\": [ { \"id\": \"gk\", \"device_id\": \"wearable-01\", \"name\": \"Goleiro\", \"position\": \"Goleiro\",\n//                  \"hr\": 73, \"temperature_c\": 28.6, \"latitude\": -23.55, \"longitude\": -46.63,\n//                  \"altitude_m\": 761.0  /* só na 1ª coleta (sequence 0) */, \"x\": 3.82, \"y\": 47.4 } ],\n//   \"connections\": [ { \"source\": \"gk\", \"target\": \"cb1\", \"avg_hr\": 72 } ] }\nfunction escRe(s) { return String(s).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); }\nfunction regexSnapshot(prefixo) {\n  return new RegExp('^' + escRe(prefixo) + '(match-\\\\d{3,})/(\\\\d{8}T\\\\d{6})\\\\d*_(\\\\d{6,})\\\\.json$');\n}\n// Timestamp do nome do arquivo (UTC) -> data AAAA-MM-DD no fuso do relatório.\nfunction dataLocal(ts, fuso) {\n  const d = new Date(Date.UTC(+ts.slice(0, 4), +ts.slice(4, 6) - 1, +ts.slice(6, 8),\n    +ts.slice(9, 11), +ts.slice(11, 13), +ts.slice(13, 15)));\n  const p = {};\n  for (const x of new Intl.DateTimeFormat('en-US', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d)) p[x.type] = x.value;\n  return p.year + '-' + p.month + '-' + p.day;\n}\nfunction num(v) { return typeof v === 'number' && isFinite(v); }\nfunction txt(v) { return typeof v === 'string' && v.trim() !== ''; }\nfunction validarSnapshot(s) {\n  if (!s || typeof s !== 'object' || Array.isArray(s)) return ['não é um objeto JSON'];\n  const e = [];\n  if (!txt(s.match_id) || !/^match-\\d{3,}$/.test(s.match_id)) e.push('match_id ausente ou fora do padrão match-NNN');\n  if (!Number.isInteger(s.sequence) || s.sequence < 0) e.push('sequence deve ser inteiro >= 0');\n  if (!txt(s.timestamp) || isNaN(Date.parse(s.timestamp))) e.push('timestamp ausente/inválido');\n  if (!Array.isArray(s.players) || s.players.length === 0) e.push('players ausente ou vazio');\n  if (!Array.isArray(s.connections)) e.push('connections ausente');\n  return e;\n}\nfunction validarJogador(p) {\n  if (!p || typeof p !== 'object') return ['jogador não é objeto'];\n  const e = [];\n  for (const k of ['id', 'device_id', 'name', 'position']) if (!txt(p[k])) e.push(k);\n  if (!num(p.hr) || p.hr <= 0 || p.hr > 300) e.push('hr');\n  if (!num(p.temperature_c)) e.push('temperature_c');\n  if (!num(p.latitude) || Math.abs(p.latitude) > 90) e.push('latitude');\n  if (!num(p.longitude) || Math.abs(p.longitude) > 180) e.push('longitude');\n  if (!num(p.x) || p.x < 0 || p.x > 100) e.push('x');\n  if (!num(p.y) || p.y < 0 || p.y > 100) e.push('y');\n  return e;\n}\nfunction norm(s) {\n  return String(s == null ? '' : s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');\n}\nfunction esc(s) {\n  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nfunction dataBr(d) { const q = String(d).split('-'); return q.length === 3 ? q[2] + '/' + q[1] + '/' + q[0] : d; }\nfunction media(v) { return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; }\n// Lê o texto de uma coleta, valida e acumula as leituras em `jogadores`\n// (por id do jogador). Retorna o snapshot válido ou null.\nfunction acumularSnapshot(texto, nomeArquivo, jogadores, ctr) {\n  let s;\n  try { s = JSON.parse(texto); } catch (e) { erroColeta(ctr, nomeArquivo, ['não é um JSON válido']); return null; }\n  const erros = validarSnapshot(s);\n  if (erros.length) { erroColeta(ctr, nomeArquivo, erros); return null; }\n  ctr.coletasValidas++;\n  for (const p of s.players) {\n    if (validarJogador(p).length) { ctr.leiturasDescartadas++; continue; }\n    if (!jogadores[p.id]) jogadores[p.id] = { id: p.id, jogador: p.name, posicao: p.position, valores: [] };\n    jogadores[p.id].valores.push(p.hr);\n    ctr.temperaturas.push(p.temperature_c);\n    if (s.sequence === 0) {\n      if (num(p.altitude_m)) ctr.altitudes.push(p.altitude_m); else ctr.semAltitude++;\n    }\n  }\n  return s;\n}\n// Resumo de uma coleta válida: altitude (só existe na 1ª coleta) e temperatura média.\nfunction resumoPartida(acc, s) {\n  acc.coletas = (acc.coletas || 0) + 1;\n  acc.temps = acc.temps || [];\n  for (const p of s.players) if (p && num(p.temperature_c)) acc.temps.push(p.temperature_c);\n  if (s.sequence === 0) {\n    const alt = s.players.map(p => p && p.altitude_m).filter(num);\n    if (alt.length) acc.altitude_m = media(alt);\n  }\n  return acc;\n}\nfunction fecharPartida(mid, acc) {\n  return { match_id: mid, coletas: acc.coletas || 0, altitude_m: acc.altitude_m != null ? acc.altitude_m : null, temperatura_media: media(acc.temps || []) };\n}\nfunction novoContador() {\n  return { coletasValidas: 0, coletasInvalidas: 0, exemplosErro: [], leiturasDescartadas: 0, semAltitude: 0, temperaturas: [], altitudes: [] };\n}\nfunction erroColeta(ctr, nome, erros) {\n  ctr.coletasInvalidas++;\n  if (ctr.exemplosErro.length < 3) ctr.exemplosErro.push((nome || 'arquivo') + ': ' + erros.join(', '));\n}\nfunction avisosDoContador(ctr, ignorados) {\n  const a = [];\n  if (ignorados) a.push(ignorados + ' arquivo(s) fora do padrão match-NNN/<timestamp>_<seq>.json ignorado(s).');\n  if (ctr.coletasInvalidas) a.push(ctr.coletasInvalidas + ' coleta(s) com formato inválido descartada(s) — ex.: ' + ctr.exemplosErro.join(' | ') + '.');\n  if (ctr.leiturasDescartadas) a.push(ctr.leiturasDescartadas + ' leitura(s) de jogador com campos inválidos descartada(s).');\n  if (ctr.semAltitude) a.push(ctr.semAltitude + ' leitura(s) da 1ª coleta sem altitude_m.');\n  return a;\n}\nfunction calcular(lista, cfg) {\n  const anomalias = [];\n  let totalLeituras = 0;\n  const stats = lista.map(j => {\n    const v = j.valores;\n    let soma = 0, min = Infinity, max = -Infinity, alta = 0;\n    for (const x of v) {\n      soma += x;\n      if (x < min) min = x;\n      if (x > max) max = x;\n      if (x >= cfg.BPM_ZONA_ALTA) alta++;\n    }\n    totalLeituras += v.length;\n    const motivos = [];\n    if (max > cfg.BPM_MAX) motivos.push('BPM máx. ' + max + ' (limite ' + cfg.BPM_MAX + ')');\n    if (min < cfg.BPM_MIN) motivos.push('BPM mín. ' + min + ' (limite ' + cfg.BPM_MIN + ')');\n    const s = {\n      id: j.id, jogador: j.jogador, posicao: j.posicao, leituras: v.length, bpm_min: min,\n      bpm_medio: Math.round((soma / v.length) * 10) / 10, bpm_max: max,\n      pct_zona_alta: Math.round((alta / v.length) * 1000) / 10,\n      anomalia: motivos.length > 0, motivos: motivos\n    };\n    if (s.anomalia) anomalias.push({ id: s.id, jogador: s.jogador, motivos: motivos });\n    return s;\n  }).sort((a, b) => a.jogador.localeCompare(b.jogador, 'pt-BR'));\n  return { stats: stats, anomalias: anomalias, totalLeituras: totalLeituras };\n}\n// ===== fim do bloco comum =====\n\nconst cfg = $('CONFIG').first().json;\nconst m = $('Calcular Métricas Diárias').first().json;\n\nconst titulo = 'Batimentos do elenco - ' + dataBr(m.dataReferencia);\nconst picos = m.jogadores.slice().sort((a, b) => b.bpm_max - a.bpm_max).slice(0, 5);\nconst fmt = v => String(v).replace('.', ',');\n\nconst txtPartidas = m.partidas.length\n  ? m.partidas.map(p => p.match_id + ' (' + [p.coletas + ' coletas',\n      p.altitude_m != null ? '~' + Math.round(p.altitude_m) + ' m' : null,\n      p.temperatura_media != null ? fmt(p.temperatura_media) + ' °C' : null].filter(Boolean).join(', ') + ')').join('; ')\n  : 'nenhuma';\n\nconst kpis = '<p>Limite BPM: <b>' + m.limiares.bpm_min + '–' + m.limiares.bpm_max + '</b></p>' +\n  '<p>Jogadores: <b>' + m.jogadores.length + '</b> &nbsp;|&nbsp; Leituras: <b>' + m.totalLeituras + '</b> &nbsp;|&nbsp; BPM médio do elenco: <b>' + m.mediaElenco + '</b></p>' +\n  '<p style=\"font-size:13px;color:#555\">Partidas do dia: ' + esc(txtPartidas) + '</p>';\nconst anom = m.temAnomalia\n  ? '<p style=\"background:#fdecea;border-left:4px solid #b00020;padding:8px\"><b>Anomalias (' + m.anomalias.length + '):</b> ' +\n    m.anomalias.map(a => esc(a.jogador) + ' (' + esc(a.motivos.join('; ')) + ')').join(' • ') + '</p>'\n  : '<p style=\"color:#2e7d32\">✔ Nenhuma anomalia cardíaca.</p>';\nconst avisos = m.avisos.length ? '<p style=\"color:#b26a00;font-size:13px\">⚠ ' + esc(m.avisos.join(' ')) + '</p>' : '';\nconst tb = 'border=\"1\" cellpadding=\"5\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:13px\"';\nconst tabPicos = picos.length\n  ? '<p style=\"margin-bottom:4px\"><b>5 maiores picos de BPM</b></p><table ' + tb + '><tr style=\"background:#eee\"><th align=\"left\">Jogador</th><th>BPM máx.</th><th>BPM médio</th></tr>' +\n    picos.map(j => '<tr><td>' + esc(j.jogador) + '</td><td align=\"right\">' + j.bpm_max + '</td><td align=\"right\">' + j.bpm_medio + '</td></tr>').join('') + '</table>'\n  : '<p>Sem dados de batimentos para esta data.</p>';\nconst rodape = '<p style=\"color:#777;font-size:12px\">Tabela completa do elenco salva no S3 (' + esc(cfg.PREFIXO_RELATORIO_DIARIO) + ').</p>';\n\nconst html = '<div style=\"font-family:Arial,sans-serif;max-width:560px\"><h3>' + esc(titulo) + '</h3>' + kpis + anom + avisos + tabPicos + rodape + '</div>';\n\n// Versão completa (somente para o S3)\nconst linhas = m.jogadores.map(j => '<tr' + (j.anomalia ? ' style=\"background:#fdecea\"' : '') + '><td>' + esc(j.jogador) + '</td><td>' + esc(j.posicao) + '</td><td align=\"right\">' + j.leituras +\n  '</td><td align=\"right\">' + j.bpm_min + '</td><td align=\"right\">' + j.bpm_medio + '</td><td align=\"right\">' + j.bpm_max + '</td><td align=\"right\">' + j.pct_zona_alta + '%</td></tr>').join('');\nconst htmlCompleto = '<div style=\"font-family:Arial,sans-serif;max-width:760px\"><h2>' + esc(titulo) + ' (completo)</h2>' + kpis + anom + avisos +\n  '<table ' + tb + ' width=\"100%\"><tr style=\"background:#eee\"><th align=\"left\">Jogador</th><th align=\"left\">Posição</th><th>Leituras</th><th>BPM mín.</th><th>BPM médio</th><th>BPM máx.</th><th>% > ' + m.limiares.zona_alta + ' bpm</th></tr>' + linhas + '</table></div>';\n\n// Resumo curto para o Telegram\nlet resumo = '📋 ' + titulo + '\\n' + m.jogadores.length + ' jogadores | ' + m.totalLeituras + ' leituras | BPM médio ' + m.mediaElenco + '\\n';\nresumo += 'Partidas: ' + txtPartidas + '\\n';\nif (m.temAnomalia) {\n  resumo += '🚨 Anomalias (' + m.anomalias.length + '):\\n' + m.anomalias.slice(0, 5).map(a => '• ' + a.jogador + ': ' + a.motivos.join('; ')).join('\\n');\n  if (m.anomalias.length > 5) resumo += '\\n… e mais ' + (m.anomalias.length - 5);\n  resumo += '\\n';\n} else {\n  resumo += '✅ Sem anomalias.\\n';\n}\nif (picos.length) resumo += 'Maiores picos: ' + picos.slice(0, 3).map(j => j.jogador + ' ' + j.bpm_max).join(' | ');\nif (m.avisos.length) resumo += '\\n⚠️ ' + m.avisos.join(' ');\n\nconst nomeHtml = 'relatorio_diario_' + m.dataReferencia + '.html';\nconst nomeJson = 'metricas_diario_' + m.dataReferencia + '.json';\nconst metricas = Object.assign({}, m);\ndelete metricas.alertaHtml;\nconst binHtml = await this.helpers.prepareBinaryData(Buffer.from(htmlCompleto, 'utf-8'), nomeHtml, 'text/html');\nconst binJson = await this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(metricas, null, 2), 'utf-8'), nomeJson, 'application/json');\n\nreturn [{\n  json: { assunto: titulo, html: html, resumoTexto: resumo, dataReferencia: m.dataReferencia, nomeHtml: nomeHtml, nomeJson: nomeJson, pastaDestino: cfg.PREFIXO_RELATORIO_DIARIO },\n  binary: { relatorio_html: binHtml, metricas_json: binJson }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        176
+      ],
+      "id": "91cfef84-6e24-4602-aa6a-570322a58c23",
+      "name": "Montar Relatório Diário"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('CONFIG').first().json.EMAIL_REMETENTE }}",
+        "toEmail": "={{ $('CONFIG').first().json.EMAIL_TECNICO }}",
+        "subject": "={{ $json.assunto }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "adec4320-f78a-4844-8e29-84a0d8c8f256",
+      "name": "Enviar Relatório - Técnico",
+      "webhookId": "95f00eb3-040d-40d5-95a7-dbaa4970b7c7",
+      "credentials": {
+        "smtp": {
+          "id": "EORGEJutS9mNogyj",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $('CONFIG').first().json.BUCKET_RELATORIOS }}",
+        "fileName": "={{ $json.nomeHtml }}",
+        "binaryPropertyName": "relatorio_html",
+        "additionalFields": {
+          "parentFolderKey": "={{ $json.pastaDestino }}"
+        }
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        464,
+        144
+      ],
+      "id": "b8426e65-4977-4581-95af-9e0c6be00ea5",
+      "name": "Salvar Relatório HTML (S3)",
+      "credentials": {
+        "aws": {
+          "id": "wzsMDmJ0xGFz0onD",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $('CONFIG').first().json.BUCKET_RELATORIOS }}",
+        "fileName": "={{ $json.nomeJson }}",
+        "binaryPropertyName": "metricas_json",
+        "additionalFields": {
+          "parentFolderKey": "={{ $json.pastaDestino }}"
+        }
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        464,
+        304
+      ],
+      "id": "a831c85c-dff7-4ea9-938f-0101f44b9644",
+      "name": "Salvar Métricas JSON (S3)",
+      "credentials": {
+        "aws": {
+          "id": "wzsMDmJ0xGFz0onD",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('CONFIG').first().json.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $('Montar Relatório Diário').first().json.resumoTexto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        480
+      ],
+      "id": "4db475df-5150-4ba6-8c42-cd7ae3311afd",
+      "name": "Enviar Resumo - Telegram",
+      "webhookId": "0e4a66da-58f6-4a20-b760-2a70a0a44b23",
+      "credentials": {
+        "telegramApi": {
+          "id": "VGojs0z7vANS50Ec",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "bucketName": "={{ $('CONFIG').first().json.BUCKET_DADOS }}",
+        "fileKey": "configuracao/limiares.gyu"
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        32
+      ],
+      "id": "93684cee-d038-4de2-bad8-eda84574f8a6",
+      "name": "Baixar Configuração GYU (S3)",
+      "credentials": {
+        "aws": {
+          "id": "wzsMDmJ0xGFz0onD",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function parseGyu(text) {\n  const lines = String(text || '').replace(/^\\uFEFF/, '').split(/\\r?\\n/);\n  const alerts = {};\n  let current = null;\n  for (let i = 0; i < lines.length; i++) {\n    const line = lines[i].replace(/#.*/, '').trim();\n    if (!line) continue;\n    let m = line.match(/^alert\\s+([\\p{L}][\\p{L}\\p{N}_]*)\\s*;$/u);\n    if (m) {\n      const name = m[1];\n      if (alerts[name]) throw new Error('Linha ' + (i + 1) + ': alerta duplicado: ' + name);\n      alerts[name] = {};\n      current = alerts[name];\n      continue;\n    }\n    m = line.match(/^-\\s*(min|max)\\s*:\\s*(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+))\\s*$/);\n    if (!m) throw new Error('Linha ' + (i + 1) + ': sintaxe inválida. Esperado \"alert nome;\" ou \"- min: valor\" / \"- max: valor\".');\n    if (!current) throw new Error('Linha ' + (i + 1) + ': propriedade sem um alerta anterior.');\n    const key = m[1];\n    if (Object.prototype.hasOwnProperty.call(current, key)) throw new Error('Linha ' + (i + 1) + ': propriedade ' + key + ' duplicada.');\n    current[key] = Number(m[2]);\n  }\n  if (!Object.keys(alerts).length) throw new Error('O arquivo não contém nenhum bloco alert.');\n  for (const [name, props] of Object.entries(alerts)) {\n    if (props.min !== undefined && props.max !== undefined && props.min > props.max)\n      throw new Error('No alerta ' + name + ': min não pode ser maior que max.');\n  }\n  const bpm = alerts.bpm_sensor;\n  if (!bpm) throw new Error('O arquivo precisa conter \"alert bpm_sensor;\".');\n  if (bpm.min === undefined || bpm.max === undefined)\n    throw new Error('O alerta bpm_sensor precisa definir min e max.');\n  return { alerts, BPM_MIN: bpm.min, BPM_MAX: bpm.max };\n}\nconst buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst texto = buffer.toString('utf8');\nconst parsed = parseGyu(texto);\nreturn [{ json: { BPM_MIN: parsed.BPM_MIN, BPM_MAX: parsed.BPM_MAX, ALERTAS_GYU: parsed.alerts, ARQUIVO_GYU: 'configuracao/limiares.gyu' } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        32
+      ],
+      "id": "45ba29b6-0641-49c9-858f-22324340daef",
+      "name": "Ler Limiares GYU"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "haja-coracao-limiares",
+        "responseMode": "lastNode",
+        "options": {
+          "binaryData": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2016,
+        640
+      ],
+      "id": "984081a5-a5cb-443f-ac2a-7fdf31197c31",
+      "name": "Receber Arquivo GYU (Médico)",
+      "webhookId": "3790dad6-0d92-4644-a18a-0a5adb69bcfb"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function parseGyu(text) {\n  const lines = String(text || '').replace(/^\\uFEFF/, '').split(/\\r?\\n/);\n  const alerts = {};\n  let current = null;\n  for (let i = 0; i < lines.length; i++) {\n    const line = lines[i].replace(/#.*/, '').trim();\n    if (!line) continue;\n    let m = line.match(/^alert\\s+([\\p{L}][\\p{L}\\p{N}_]*)\\s*;$/u);\n    if (m) {\n      const name = m[1];\n      if (alerts[name]) throw new Error('Linha ' + (i + 1) + ': alerta duplicado: ' + name);\n      alerts[name] = {};\n      current = alerts[name];\n      continue;\n    }\n    m = line.match(/^-\\s*(min|max)\\s*:\\s*(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+))\\s*$/);\n    if (!m) throw new Error('Linha ' + (i + 1) + ': sintaxe inválida. Esperado \"alert nome;\" ou \"- min: valor\" / \"- max: valor\".');\n    if (!current) throw new Error('Linha ' + (i + 1) + ': propriedade sem um alerta anterior.');\n    const key = m[1];\n    if (Object.prototype.hasOwnProperty.call(current, key)) throw new Error('Linha ' + (i + 1) + ': propriedade ' + key + ' duplicada.');\n    current[key] = Number(m[2]);\n  }\n  if (!Object.keys(alerts).length) throw new Error('O arquivo não contém nenhum bloco alert.');\n  for (const [name, props] of Object.entries(alerts)) {\n    if (props.min !== undefined && props.max !== undefined && props.min > props.max)\n      throw new Error('No alerta ' + name + ': min não pode ser maior que max.');\n  }\n  const bpm = alerts.bpm_sensor;\n  if (!bpm) throw new Error('O arquivo precisa conter \"alert bpm_sensor;\".');\n  if (bpm.min === undefined || bpm.max === undefined)\n    throw new Error('O alerta bpm_sensor precisa definir min e max.');\n  return { alerts, BPM_MIN: bpm.min, BPM_MAX: bpm.max };\n}\nconst item = $input.first();\nif (!item.binary || !item.binary.data) throw new Error('Envie o arquivo .gyu como multipart/form-data no campo \"data\".');\nconst nome = String(item.binary.data.fileName || '').toLowerCase();\nif (nome && !nome.endsWith('.gyu')) throw new Error('O arquivo enviado precisa ter extensão .gyu.');\nconst buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst parsed = parseGyu(buffer.toString('utf8'));\nreturn [{ json: { recebido: true, BPM_MIN: parsed.BPM_MIN, BPM_MAX: parsed.BPM_MAX, alertas: parsed.alerts, destino: 's3://haja-heart/configuracao/limiares.gyu' }, binary: item.binary }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1792,
+        640
+      ],
+      "id": "4e36da28-b3d2-433b-b93a-1479c8743f6a",
+      "name": "Validar Arquivo GYU"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $('CONFIG').first().json.BUCKET_DADOS }}",
+        "fileName": "limiares.gyu",
+        "binaryPropertyName": "data",
+        "additionalFields": {
+          "parentFolderKey": "configuracao"
+        }
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        640
+      ],
+      "id": "893825f8-fd31-4207-a611-f8b3a5d9cbaf",
+      "name": "Salvar Configuração GYU (S3)",
+      "credentials": {
+        "aws": {
+          "id": "wzsMDmJ0xGFz0onD",
+          "name": "AWS (IAM) account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gatilho Diário": {
+      "main": [
+        [
+          {
+            "node": "CONFIG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execução Manual (teste)": {
+      "main": [
+        [
+          {
+            "node": "CONFIG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG": {
+      "main": [
+        [
+          {
+            "node": "Baixar Configuração GYU (S3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Coletas (S3)": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Apenas Arquivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Apenas Arquivos": {
+      "main": [
+        [
+          {
+            "node": "EXISTE_ARQUIVOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EXISTE_ARQUIVOS": {
+      "main": [
+        [
+          {
+            "node": "Baixar Coletas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SEM_COLETAS_NO_DIA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar Coletas": {
+      "main": [
+        [
+          {
+            "node": "Ler Coletas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Coletas": {
+      "main": [
+        [
+          {
+            "node": "Calcular Métricas Diárias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular Métricas Diárias": {
+      "main": [
+        [
+          {
+            "node": "Detectar Anomalia Cardíaca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detectar Anomalia Cardíaca": {
+      "main": [
+        [
+          {
+            "node": "Alerta Médico - Intervenção Humana",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Relatório Diário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerta Médico - Intervenção Humana": {
+      "main": [
+        [
+          {
+            "node": "Montar Relatório Diário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Relatório Diário": {
+      "main": [
+        [
+          {
+            "node": "Enviar Relatório - Técnico",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Salvar Relatório HTML (S3)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Salvar Métricas JSON (S3)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar Resumo - Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar Configuração GYU (S3)": {
+      "main": [
+        [
+          {
+            "node": "Ler Limiares GYU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Limiares GYU": {
+      "main": [
+        [
+          {
+            "node": "Listar Coletas (S3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber Arquivo GYU (Médico)": {
+      "main": [
+        [
+          {
+            "node": "Validar Arquivo GYU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Arquivo GYU": {
+      "main": [
+        [
+          {
+            "node": "Salvar Configuração GYU (S3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "64f7fb7e-6189-47d6-9a7e-89c757f9675c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "de26e534caebb09082380f60238ea40bf742b379037d172a17d35386f85bf2f9"
+  },
+  "nodeGroups": [],
+  "id": "v7FThFYrhoyJTKoj",
+  "tags": []
+}

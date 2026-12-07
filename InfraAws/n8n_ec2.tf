@@ -118,8 +118,8 @@ resource "null_resource" "importar_workflow_n8n" {
           # 1) Copia o JSON para a EC2
           scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
               -i "${path.module}/chave-coracao.pem" \
-              "${path.module}/Haja_Coracao_Relatorio_Diario_GYU(1).json" \
-              ubuntu@34.198.14.95:/tmp/Haja_Coracao_Relatorio_Diario_GYU(1).json
+              "${path.module}/n8n/workflows/Haja_Coracao_Relatorio_Diario_GYU.json" \
+                            ubuntu@34.198.14.95:/tmp/Haja_Coracao_Relatorio_Diario_GYU.json
 
           # 2) Importa o workflow no n8n
           ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -136,7 +136,7 @@ resource "null_resource" "importar_workflow_n8n" {
             curl -s -X POST http://localhost:5678/api/v1/workflows/import \\
               -H "Content-Type: application/json" \\
               -H "X-N8N-API-KEY: ***" \\
-              --data-binary @/tmp/Haja_Coracao_Relatorio_Diario_GYU(1).json
+              --data-binary @/tmp/Haja_Coracao_Relatorio_Diario_GYU.json
 
             echo "Workflow importado com sucesso!"
           EOF
