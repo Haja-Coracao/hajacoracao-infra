@@ -1,0 +1,36 @@
+{
+  "saude_sem_inicializar": {
+    "status": "aguardando_inicializacao",
+    "fragmentos_na_base": 0,
+    "tabelas": [],
+    "pipeline": {
+      "raw": "bucket-controle-bpm-raw",
+      "trusted": "bucket-controle-bpm-trusted",
+      "client": "bucket-controle-bpm-client"
+    },
+    "servicos": {
+      "ec2_data_integration": "t3.small",
+      "ec2_grafana": "t3.medium",
+      "ec2_kali": "t3.medium",
+      "n8n": "35.153.203.100:5678",
+      "api_gateway": "executable-api-url/hmg",
+      "lambda_raw_to_trusted": "lambda-raw-to-trusted-haja-coracao",
+      "lambda_trusted_to_client": "lambda-trusted-to-client-haja-coracao"
+    },
+    "versao_pipeline": "v1.0",
+    "inicializacao": "Execute nc.init() e carregue a pasta de conhecimento antes dos testes."
+  },
+  "limite_21_requisicoes": {
+    "permitidas": 20,
+    "bloqueadas": 1,
+    "limite_por_usuario": "20 chamadas/minuto"
+  },
+  "tabelas_bpm_calculadas": {
+    "ambito": "14 jogadores de testes",
+    "linhas_amostras": 12,
+    "bpm_media_geral": 78,
+    "intervalo_repouso": [55, 80],
+    "intervalo_esforco": [110, 150],
+    "anomalias_detectadas": 3
+  }
+}

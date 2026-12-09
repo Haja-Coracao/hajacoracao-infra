@@ -1,0 +1,6 @@
+{
+  "commands": [
+    "echo 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC9u8PFQoDPhE7PUCpboYhOr20iqsvWMVVqlltu/u93GqxPN/gWc1mkj03BDGsVecDAew0Jd6kCFA029y79jZS50ucRem2ULyuuz5E1fEkWUAuyVi6JoO4UCIcjf0ouD2fqnpugKj++1Joj4Pr+Xf+NX0ggDZ23BdzuFcZAaJBJURopTgqb8E2Xhy0opcwrQLt+q0GS50lzihB36J1oFwJmB1f8zrL48YU9/VqGfRL2pZ5S4Ct8B7A1BDM23d7WyAww2h65VQ9iiI7n0gNdNefDOPm5VoLOkX4+dYF81+MGtjCm6DGsGw54es1T0f/tqpF5BjyeTDcMQspBJuMKIjpX' >> /home/ec2-user/.ssh/authorized_keys",
+    "chmod 600 /home/ec2-user/.ssh/authorized_keys"
+  ]
+}
