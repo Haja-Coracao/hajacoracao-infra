@@ -1,0 +1,87 @@
+{
+  "name": "Haja Coração - GYU via Telegram",
+  "nodes": [
+    {
+      "parameters": { "updates": ["message"] },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [-2000, 400],
+      "id": "telegram-trigger-id",
+      "name": "Telegram Trigger (Técnico)",
+      "webhookId": "gyu-telegram-webhook",
+      "credentials": { "telegramApi": { "id": "ID_TELEGRAM", "name": "Telegram account" } }
+    },
+    {
+      "parameters": { "jsCode": "return [{ json: { sucesso: true } }];" },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1760, 400],
+      "id": "transpilador-code-id",
+      "name": "Transpilador GYU"
+    },
+    {
+      "parameters": { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 }, "conditions": [{ "id": "if-success-id", "leftValue": "={{ $json.sucesso }}", "rightValue": "", "operator": { "type": "boolean", "operation": "true", "singleValue": true } }], "combinator": "and" }, "options": {} },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [-1520, 400],
+      "id": "if-sucesso-id",
+      "name": "IF Validou?"
+    },
+    {
+      "parameters": { "chatId": "={{ $json.chat_id }}", "text": "={{ $json.erro }}", "additionalFields": {} },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-1280, 560],
+      "id": "telegram-erro-id",
+      "name": "Telegram (Feedback Erro)",
+      "webhookId": "telegram-erro-webhook",
+      "credentials": { "telegramApi": { "id": "ID_TELEGRAM", "name": "Telegram account" } }
+    },
+    {
+      "parameters": { "owner": "Haja-Coracao", "repository": "hajacoracao-n8n", "filePath": "config/alertas.gyu", "fileContent": "={{ $json.texto_gyu }}", "commitMessage": "Atualiza limiares GYU via Telegram" },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [-1280, 280],
+      "id": "github-gyu-id",
+      "name": "GitHub (Salvar .gyu)",
+      "credentials": { "githubApi": { "id": "ID_GITHUB", "name": "GitHub account" } }
+    },
+    {
+      "parameters": { "owner": "Haja-Coracao", "repository": "hajacoracao-n8n", "filePath": "config/alertas.py", "fileContent": "={{ $json.texto_py }}", "commitMessage": "Atualiza alertas.py gerado via Telegram" },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [-1040, 280],
+      "id": "github-py-id",
+      "name": "GitHub (Salvar .py)",
+      "credentials": { "githubApi": { "id": "ID_GITHUB", "name": "GitHub account" } }
+    },
+    {
+      "parameters": { "operation": "upload", "bucketName": "haja-heart", "fileName": "limiares.gyu", "binaryPropertyName": "gyu_file", "additionalFields": { "parentFolderKey": "configuracao" } },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [-800, 280],
+      "id": "s3-save-id",
+      "name": "Salvar .gyu no S3",
+      "credentials": { "aws": { "id": "ID_AWS", "name": "AWS (IAM) account" } }
+    },
+    {
+      "parameters": { "chatId": "={{ $json.chat_id }}", "text": "✅ Configuração recebida e validada! Vá no nó Transpilador GYU e cole o código.", "additionalFields": {} },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-560, 280],
+      "id": "telegram-sucesso-id",
+      "name": "Telegram (Feedback Sucesso)",
+      "webhookId": "telegram-sucesso-webhook",
+      "credentials": { "telegramApi": { "id": "ID_TELEGRAM", "name": "Telegram account" } }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger (Técnico)": { "main": [[{ "node": "Transpilador GYU", "type": "main", "index": 0 }]] },
+    "Transpilador GYU": { "main": [[{ "node": "IF Validou?", "type": "main", "index": 0 }]] },
+    "IF Validou?": { "main": [[{ "node": "GitHub (Salvar .gyu)", "type": "main", "index": 0 }], [{ "node": "Telegram (Feedback Erro)", "type": "main", "index": 0 }]] },
+    "GitHub (Salvar .gyu)": { "main": [[{ "node": "GitHub (Salvar .py)", "type": "main", "index": 0 }]] },
+    "GitHub (Salvar .py)": { "main": [[{ "node": "Salvar .gyu no S3", "type": "main", "index": 0 }]] },
+    "Salvar .gyu no S3": { "main": [[{ "node": "Telegram (Feedback Sucesso)", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

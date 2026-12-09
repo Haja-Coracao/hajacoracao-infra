@@ -1,0 +1,18 @@
+pergunta;documento_fonte;resposta_comprovada;fundamento
+Qual o intervalo ideal de monitoramento de BPM em jogador de futebol amador?;01_registro_cardiovascular.txt;5x/semana, 3x/minuto em descanso;Seção 2, item 2.3
+Qual a frequência cardíaca de repouso saudável para adultos jovens?;02_referencias_fcpq.txt;60 a 100 bpm em repouso;Manual FCPQ, Capítulo 4
+Como interpretar um pico de BPM acima de 180 durante o treino?;03_tabela_referencial.txt;Aumento fisiológico esperado;Regra de segurança: pausa se >180 bpm
+Qual o tempo de descanso recomendado entre sessões de alta intensidade?;04_protocolo_de_requalificacao.txt;Mínimo de 48 horas;Seção 3, item 3.1
+Qual o sinal de alerte que indica parar imediatamente o exercício?;05_protocolo_de_seguranca.txt;TIRES: torsão, intensidade, radiação, suor, esforço;Algoritmo de segurança, ponto 5.2
+Qual a frequência de upload dos dados de BPM para a nuvem?;06_esquema_de_dados.txt;Diário, sempre que possível;Cláusula 4, item 4.1
+Qual o processo para validar um novo sensor de BPM?;07_checklist_tratamento_dados.txt;7 etapas: calibração, validação, registro, liberação;Checklist de tratamento, item 7.2
+Qual a faixa de BPM que indica esforço moderado durante corrida?;08_referancias_fcpq.txt;110 a 140 bpm (60-80% FCmax);Fórmula do treinador, registro 8
+Qual o procedimento em caso de BPM irregular detectado?;09_protocolo_de_ira.txt;Retirada do exercício + comunicação imediata ao responsável;Procedimento de IR A, item 9.1
+Qual a frequência de revisão do registro médico do atleta?;10_protocolos_de_medicina.txt;Semestral para atletas de elite;Seção 2, item 2.3
+Qual o máximo de variabilidade BPM aceitável sem trio de acompanhamento?;11_protocolos_de_supervisionamento.txt;±15% da média da semana;Pagamento 11, item 11.2
+Qual o procedimento para encerrar temporariamente o monitoramento?;12_protocolo_de_encerramento.txt;Alerta duplo + consenso multidisciplinar;Seção 5, item 5.1
+Qual a frequência de reposição de bateria dos sensores recomendada?;13_guia_de_equipamentos.txt;A cada 2 dias de uso intensivo;Guia de equipamentos, item 13.2
+Qual a forma de armazenamento seguro dos dados de saúde?;14_política_de_dados.txt;Mínimo de 5 anos, criptografados;Capítulo 3, item 3.2
+Qual o procedimento antes de compartilhar dados com terceiros?;15_protocolo_de_compartilhamento.txt;Aprovação do comitê de saúde;Cláusula 6, item 6.1
+Qual a frequência de treinamento da equipe de monitoramento?;16_programa_de_capacitacao.txt;Trimestral;Programa de capacitação, item 16.1
+Qual o código de descrição de anomalia mais crítica?;17_sofisticação_de_dados.txt;ANOMALIA_ALTA - para análise imediata;Glossário de anomalias, código 17
